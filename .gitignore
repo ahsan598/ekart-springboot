@@ -1,0 +1,29 @@
+# ===== Logs & Environment Files =====
+*.log
+*.bak
+*.tmp
+*.swp
+*.swo
+.env
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+
+# ===== Code Editors =====
+*.vsix
+.idea/
+.history/
+.vscode/
+
+
+# ===== Maven & Java =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# ===== Package files =====
+*.jar
+*.war
+*.ear
