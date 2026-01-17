@@ -2,13 +2,13 @@ pipeline {
     agent any
 
     tools {
-        jdk 'jdk17'    // Ensure this matches the JDK version installed in Jenkins
-        maven 'maven3' // Ensure this matches the Maven version installed in Jenkins
+        jdk 'JDK17'
+        maven 'Maven3'
     }
 
     environment {
-        SCANNER_HOME = tool 'sonar-scanner'  // Ensure 'sonar-scanner' matches the SonarScanner tool name in Jenkins
-        DOCKER_IMAGE = 'ahsan98/ekart:1.0'  // Define your Docker image repository and tag
+        SCANNER_HOME = tool 'sonar-scanner'
+        DOCKER_IMAGE = 'ahsan98/ekart:1.0'
     }
 
     stages {
@@ -83,7 +83,7 @@ pipeline {
         stage('Deploy To Kubernetes') {
             steps {
                withKubeConfig(caCertificate: '', clusterName: 'kubernetes', contextName: '', credentialsId: 'k8s-cred', namespace: 'webapps', restrictKubeConfigAccess: false, serverUrl: 'https://172.31.8.146:6443') {
-                        sh "kubectl apply -f deployment-service.yaml"
+                        sh "kubectl apply -f manifest/deployment-service.yaml"
                 }
             }
         }
@@ -102,7 +102,7 @@ pipeline {
 
     post {
         always {
-            cleanWs()  // Clean up workspace after build
+            cleanWs()
         }
     }
 }

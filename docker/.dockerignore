@@ -1,19 +1,12 @@
-# --- Build & Output ---
 target/
 *.jar
 *.war
 *.log
-
-# --- Version Control & IDE ---
 .git
 .gitignore
 .idea
 .vscode
 .DS_Store
 Thumbs.db
-
-# --- Environment Secrets (Critical) ---
 .env
-
-# --- Optional: Documentation ---
 README.md
