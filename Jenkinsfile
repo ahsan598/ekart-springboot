@@ -2,19 +2,19 @@ pipeline {
     agent any
 
     tools {
-        jdk 'JDK17'
-        maven 'Maven3'
+        jdk 'jdk17'
+        maven 'maven3'
     }
 
     environment {
         SCANNER_HOME = tool 'sonar-scanner'
-        DOCKER_IMAGE = 'ahsan98/ekart:1.0'
+        DOCKER_IMAGE = 'username/ekart:1.0'
     }
 
     stages {
         stage('Git Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/ahsan598/jenkins-project2.git'
+                git branch: 'main', url: 'https://github.com/username/ekart-springboot.git'
             }
         }
 
@@ -51,8 +51,14 @@ pipeline {
         stage('Deploy to Nexus') {
             steps {
                 script {
-                    withMaven(globalMavenSettingsConfig: 'global-maven', traceability: true)  {
-                        sh "mvn deploy"
+                    withCredentials([usernamePassword(
+                        credentialsId: 'nexus-creds',
+                        usernameVariable: 'NEXUS_USER',
+                        passwordVariable: 'NEXUS_PASS'
+                    )]) {
+                        withMaven(globalMavenSettingsConfig: 'global-maven', traceability: true) {
+                            sh "mvn deploy"
+                        }
                     }
                 }
             }
