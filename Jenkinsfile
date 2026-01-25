@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        DOCKER_REGISTRY = 'docker.io'
+        SCANNER_HOME = tool 'sonar-scanner'
         IMAGE_NAME = 'ahsan98/ekart'
     }
 
@@ -29,7 +29,7 @@ pipeline {
         }
         stage('Sonarqube') {
             steps {
-                withSonarQubeEnv('sonar-server'){
+                withSonarQubeEnv('sonar'){
                     sh ''' $SCANNER_HOME/bin/sonar-scanner -Dsonar.projectName=Shopping-Cart \
                     -Dsonar.java.binaries=. \
                     -Dsonar.projectKey=Shopping-Cart '''
@@ -58,7 +58,6 @@ pipeline {
             steps {
                 script {
                     sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -f docker/Dockerfile ."
-                    sh "docker tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest"
                 }
             }
         }
@@ -72,8 +71,8 @@ pipeline {
         stage('Push to Registry') {
             steps {
                 script {
-                    withDockerRegistry(credentialsId: 'docker-cred', url: "https://${DOCKER_REGISTRY}") {
-                        sh "docker push ${IMAGE_NAME}:latest"
+                    withDockerRegistry(credentialsId: 'docker-cred') {
+                        sh "docker push ${IMAGE_NAME}:${BUILD_NUMBER}"
                     }
                 }
             }
@@ -81,8 +80,8 @@ pipeline {
         stage('Deploy To Kind') {
             steps {
                sh '''
-                    kubectl config use-context dev-cluster
-                    kubectl apply -f manifest/deployment-service.yaml -n dev
+                    kubectl config use-context kind-dev-cluster
+                    kubectl apply -f manifests/deployment-service.yaml -n dev
                   '''
             }
         }
