@@ -68,13 +68,38 @@ mvn spring-boot:run
 ```
 **2. Build Docker Image**
 ```bash
-docker build -t ekart:v1 .
+docker build -t ekart:1.0 .
 ```
-**3. Deploy to Kubernetes:**
+**3. Run the Container:**
 ```bash
-kubectl apply -f manifests/
+docker run -dp 8070:8070 --name ekart ekart:1.0
 ```
 ![output](./assets/output.png)
+
+
+### KIND Jenkins Configuration
+Provide Jenkins user access to kubeconfig
+```sh
+sudo mkdir -p /var/lib/jenkins/.kube
+sudo cp ~/.kube/config /var/lib/jenkins/.kube/config
+sudo chown -R jenkins:jenkins /var/lib/jenkins/.kube
+
+# Verify
+sudo -u jenkins kubectl get nodes
+```
+Jenkins pipeline check
+```groovy
+stage('Kind Check') {
+  steps {
+    sh '''
+      kind get clusters
+      kubectl get nodes
+    '''
+  }
+}
+```
+
+---
 
 ### 📚 Key Learnings
 - Designing enterprise CI/CD pipelines
