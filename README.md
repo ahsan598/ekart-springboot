@@ -26,6 +26,10 @@ The goal is to automate the complete software delivery lifecycle — from code c
 - Image pushed to **registry**
 - **Kubernetes** deploys the new version
 
+```txt
+Checkout → Build+Test → Sonar → OWASP → Package → Nexus → Docker → Push → Deploy
+```
+
 ### 📁 Project Structure
 ```css
 ekart-springboot/
