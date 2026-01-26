@@ -81,15 +81,16 @@ pipeline {
             steps {
                sh '''
                     kubectl config use-context kind-dev-cluster
-                    kubectl apply -f manifests/deployment-service.yaml -n dev
+                    kubectl create ns webapps
+                    kubectl apply -f manifests/deployment-service.yaml -n webapps
                   '''
             }
         }
         stage('Verify the Deployment') {
             steps {
                sh '''
-                    kubectl get pods -n dev
-                    kubectl get svc -n dev
+                    kubectl get pods -n webapps
+                    kubectl get svc -n webapps
                   '''
             }
         }
