@@ -1,0 +1,53 @@
+# Dockerfile for a Java Spring Boot application
+
+# ======================================================
+# Stage 1: Build Stage
+# ======================================================
+
+# Use Maven with Eclipse Temurin JDK 21 on Alpine Linux for building the application
+FROM maven:3.9-eclipse-temurin-21-alpine AS builder
+
+# Set working directory
+WORKDIR /build
+
+# Copy only the pom.xml initially to leverage Docker layer caching
+COPY pom.xml .
+
+# Download all dependencies to cache them
+RUN mvn dependency:go-offline
+
+# Copy the source code into the container
+COPY src ./src
+
+# Build the application and package it into a jar file, skipping tests for faster build
+RUN mvn clean package -DskipTests
+
+# ======================================================
+# Stage 2: Runtime Stage
+# ======================================================
+
+# Use Eclipse Temurin JRE 21 on Alpine Linux for running the application
+FROM eclipse-temurin:21-jre-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Create a non-root user and group to run the application
+RUN addgroup -S spring && adduser -S spring -G spring
+
+# Copy the built jar file from the build stage to the runtime stage
+COPY --from=builder --chown=spring:spring /build/target/*.jar app.jar
+
+# Switch to the non-root user
+USER spring:spring
+
+# Expose the port the application will run on
+EXPOSE 8070
+
+# Healthcheck to ensure the application is running
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8070/ || exit 1
+
+# Set the entry point to run the Spring Boot application
+ENTRYPOINT ["java", "-jar"]
+CMD ["app.jar"]
